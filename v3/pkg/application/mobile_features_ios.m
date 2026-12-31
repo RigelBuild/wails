@@ -5,7 +5,9 @@
 #import <LocalAuthentication/LocalAuthentication.h>
 #import <UserNotifications/UserNotifications.h>
 #import <Security/Security.h>
+#if !defined(WAILS_NO_LOCATION)
 #import <CoreLocation/CoreLocation.h>
+#endif
 #import <CoreMotion/CoreMotion.h>
 #import <SystemConfiguration/SystemConfiguration.h>
 #import <netinet/in.h>
@@ -527,6 +529,7 @@ void ios_haptic(const char* ctype) {
     });
 }
 
+#if !defined(WAILS_NO_LOCATION)
 // MARK: - Geolocation
 
 @interface MFLocationDelegate : NSObject <CLLocationManagerDelegate>
@@ -542,7 +545,7 @@ void ios_haptic(const char* ctype) {
     });
 }
 - (void)locationManager:(CLLocationManager *)manager didFailWithError:(NSError *)error {
-    mfEmit(@"common:location", @{@"error": error ? error.localizedDescription : @"location failed"});
+    mfEmit(@"common:location", @{ @"error": error ? error.localizedDescription : @"location failed" });
 }
 - (void)locationManagerDidChangeAuthorization:(CLLocationManager *)manager {
     if (@available(iOS 14.0, *)) {
@@ -550,7 +553,7 @@ void ios_haptic(const char* ctype) {
         if (s == kCLAuthorizationStatusAuthorizedWhenInUse || s == kCLAuthorizationStatusAuthorizedAlways) {
             [manager requestLocation];
         } else if (s == kCLAuthorizationStatusDenied || s == kCLAuthorizationStatusRestricted) {
-            mfEmit(@"common:location", @{@"error": @"location permission denied"});
+            mfEmit(@"common:location", @{ @"error": @"location permission denied" });
         }
     }
 }
@@ -580,11 +583,16 @@ void ios_get_location(void) {
                    || status == kCLAuthorizationStatusAuthorizedAlways) {
             [g_mfLocationManager requestLocation];
         } else {
-            mfEmit(@"common:location", @{@"error": @"location permission denied"});
+            mfEmit(@"common:location", @{ @"error": @"location permission denied" });
         }
     });
 }
-
+#else
+void ios_location_unavailable(void) {
+    extern void iosEmitNativeEvent(const char* name, const char* json);
+    iosEmitNativeEvent("common:location", "{\"error\":\"location is not built in\"}");
+}
+#endif
 // MARK: - Accelerometer / device motion
 
 static CMMotionManager *g_mfMotionManager = nil;

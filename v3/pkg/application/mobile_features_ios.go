@@ -4,7 +4,7 @@ package application
 
 /*
 #cgo CFLAGS: -x objective-c -fmodules -fobjc-arc
-#cgo LDFLAGS: -framework UIKit -framework LocalAuthentication -framework UserNotifications -framework AVFoundation -framework Security -framework CoreLocation -framework CoreMotion -framework SystemConfiguration
+#cgo LDFLAGS: -framework UIKit -framework LocalAuthentication -framework UserNotifications -framework AVFoundation -framework Security -framework CoreMotion -framework SystemConfiguration
 #include <stdlib.h>
 #include "mobile_features_ios.h"
 */
@@ -197,10 +197,6 @@ func (iosManager) Haptic(hapticType string) {
 	defer free()
 	C.ios_haptic(c)
 }
-
-// GetLocation requests a one-shot location fix. The result is delivered to
-// the frontend as the "common:location" event {lat,lng,accuracy,error}.
-func (iosManager) GetLocation() { C.ios_get_location() }
 
 // SetMotion starts (true) or stops (false) accelerometer updates, streamed
 // to the frontend as "common:motion" {x,y,z} events.
