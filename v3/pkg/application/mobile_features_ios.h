@@ -29,6 +29,7 @@ const char* ios_secure_delete(const char* key);
 // Phase D — sensors & hardware
 void ios_haptic(const char* type);          // impact-light|impact-medium|impact-heavy|success|warning|error|selection
 void ios_get_location(void);                // async → "common:location" {lat,lng,accuracy,error}
+void ios_location_unavailable(void);
 void ios_set_motion(bool enabled);          // accelerometer stream → "common:motion" {x,y,z}
 void ios_set_proximity(bool enabled);       // proximity sensor → "common:proximity" {near}
 void ios_speak(const char* text);           // text-to-speech

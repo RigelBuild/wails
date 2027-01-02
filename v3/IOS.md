@@ -128,7 +128,7 @@ own `//go:build` split. Platform-specific calls stay on `IOS` / `Android`.
 | Local notification | `IOS.PostNotification(json)` | `UNUserNotificationCenter` |
 | Secure storage | `IOS.SecureSet/Get/Delete` | Keychain |
 | Haptics | `IOS.Haptic(type)` | impact / notification / selection |
-| Geolocation | `IOS.GetLocation()` | one-shot → `common:location` (needs `NSLocationWhenInUseUsageDescription`) |
+| Geolocation | `IOS.GetLocation()` | one-shot → `common:location` (needs `NSLocationWhenInUseUsageDescription`; `wails_no_location` omits CoreLocation and makes `GetLocation()` emit `common:location` with the error `location is not built in`) |
 | Accelerometer | `IOS.SetMotion(bool)` | Core Motion stream → `common:motion` (needs `NSMotionUsageDescription`) |
 | Proximity | `IOS.SetProximity(bool)` | → `common:proximity` |
 | Text-to-speech | `IOS.Speak(text)` / `IOS.StopSpeak()` | `AVSpeechSynthesizer` |
@@ -141,9 +141,10 @@ own `//go:build` split. Platform-specific calls stay on `IOS` / `Android`.
 
 Asynchronous results are delivered to the frontend as custom events
 (`iosEmitNativeEvent` → `globalApplication.Event.Emit`). Geolocation and motion
-require the matching `NS*UsageDescription` keys in `Info.plist`; the linker
+require the matching `NS*UsageDescription` keys in `Info.plist`. The linker
 pulls in `CoreLocation`, `CoreMotion` and `SystemConfiguration` (already wired
-in `build/ios/Taskfile.yml`).
+in `build/ios/Taskfile.yml`) unless the `wails_no_location` build tag is set,
+which leaves out `CoreLocation`.
 
 ## System events
 
